@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laporan Murojaah Santri</title>
 <style>
-  /* ============ VARIABEL WARNA (TEMA) ============ */
   :root {
     --bg-body: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
     --bg-card: rgba(255, 255, 255, 0.07);
@@ -36,19 +35,17 @@
     --table-border: #e2e8f0;
     --date-icon: invert(0);
   }
-
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; -webkit-tap-highlight-color:transparent; }
   body { background: var(--bg-body); min-height:100vh; color: var(--text-main); padding:16px; background-attachment:fixed; transition: background 0.4s, color 0.4s; }
   .container { max-width:520px; margin:0 auto; }
-
-  /* LOGIN */
   .login-box { background: var(--bg-card); backdrop-filter:blur(14px); border:1px solid var(--border-color); border-radius:24px; padding:32px 26px; margin-top:50px; box-shadow: var(--shadow); animation:fadeUp .5s ease; transition: background 0.4s, border 0.4s; }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
   .login-box .icon { text-align:center; font-size:44px; margin-bottom:10px; }
   .login-box h1 { text-align:center; font-size:20px; margin-bottom:4px; }
   .login-box p.sub { text-align:center; color: var(--text-muted); font-size:12px; margin-bottom:24px; }
-
-  /* FORM */
+  .hadits-box { margin-top: 25px; padding-top: 15px; border-top: 1px dashed var(--border-color); text-align: center; }
+  .hadits-text { font-size: 11px; font-style: italic; color: var(--text-muted); line-height: 1.6; margin-bottom: 6px; }
+  .hadits-source { font-size: 10px; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
   input, select { width:100%; padding:14px 16px; margin-bottom:12px; border-radius:14px; border:1px solid var(--border-color); background: var(--bg-input); color: var(--text-main); font-size:15px; outline:none; transition:.2s; }
   input:focus, select:focus { border-color: var(--primary); box-shadow:0 0 0 3px rgba(79,209,197,.2); }
   input::placeholder { color: var(--text-sub); }
@@ -58,29 +55,21 @@
   button:active { transform:scale(.97); }
   button:disabled { opacity:0.5; cursor:not-allowed; }
   .btn-outline { background:transparent; border:1px solid var(--border-color); color: var(--text-main); }
-  
-  /* LAYOUT */
   .header { display:flex; justify-content:space-between; align-items:center; background: var(--bg-card); border:1px solid var(--border-color); padding:14px 18px; border-radius:18px; margin-bottom:16px; backdrop-filter:blur(10px); gap:10px; transition: background 0.4s, border 0.4s; }
   .header h2 { font-size:16px; line-height:1.3; }
   .role { font-size:11px; color: var(--primary); font-weight:600; margin-top:2px; }
   .header-actions { display:flex; gap:8px; }
   .btn-icon { width:auto; padding:8px 12px; font-size:16px; background: var(--bg-input); border:1px solid var(--border-color); color: var(--text-main); border-radius:10px; }
   .btn-logout { width:auto; padding:8px 14px; font-size:12px; background:rgba(252,129,129,.15); color:#fc8181; border:1px solid rgba(252,129,129,.3); border-radius:10px; }
-
   .card { background: var(--bg-card); border:1px solid var(--border-color); border-radius:18px; padding:18px; margin-bottom:16px; backdrop-filter:blur(10px); transition: background 0.4s, border 0.4s; }
   .card h3 { font-size:12px; color: var(--text-muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; }
-  
   .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px; }
   .stat { background: var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:14px 10px; text-align:center; transition: background 0.4s; }
   .stat .num { font-size:22px; font-weight:800; color: var(--primary); }
   .stat .lbl { font-size:10px; color: var(--text-muted); margin-top:3px; text-transform:uppercase; letter-spacing:.4px; }
-
-  /* TABS */
   .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
   .tab { flex:1; min-width:60px; padding:9px 4px; border-radius:20px; font-size:11px; background: var(--bg-input); color: var(--text-muted); border:1px solid transparent; font-weight:600; text-align:center; cursor:pointer; }
   .tab.active { background: var(--primary-gradient); color: var(--primary-text); }
-
-  /* RANKING */
   .rank-item { display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px; margin-bottom:8px; background: var(--bg-input); }
   .rank-item.gold { background:linear-gradient(135deg,rgba(255,215,0,.22),rgba(255,215,0,.05)); border:1px solid rgba(255,215,0,.4); }
   .rank-item.silver { background:linear-gradient(135deg,rgba(192,192,192,.18),rgba(192,192,192,.03)); border:1px solid rgba(192,192,192,.3); }
@@ -89,16 +78,12 @@
   .gold .rank-num { color:#ffd700; } .silver .rank-num { color:#c0c0c0; } .bronze .rank-num { color:#cd7f32; }
   .rank-name { flex:1; font-weight:600; font-size:13px; }
   .rank-value { font-weight:700; color: var(--primary); font-size:12px; }
-
-  /* TABLE */
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th, td { padding:10px 6px; text-align:left; border-bottom:1px solid var(--table-border); }
   th { color: var(--text-muted); font-size:10px; text-transform:uppercase; letter-spacing:.4px; }
   .badge { padding:3px 9px; border-radius:20px; font-size:10px; font-weight:700; }
   .badge.ok { background:rgba(72,187,120,.2); color:#68d391; }
   .badge.no { background:rgba(252,129,129,.15); color:#fc8181; }
-  
-  /* LAIN-LAIN */
   .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background: var(--primary); color: var(--primary-text); padding:12px 22px; border-radius:30px; font-weight:700; font-size:13px; opacity:0; transition:.35s; pointer-events:none; z-index:999; text-align:center; }
   .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   .hidden { display:none !important; }
@@ -112,6 +97,9 @@
   .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .btn-csv { width:auto; padding:9px 16px; font-size:12px; background: var(--primary-gradient); color: var(--primary-text); border-radius:10px; font-weight:700; margin-top:6px; }
   .box-libur { background: var(--bg-input); border:1px solid var(--border-color); padding:12px; border-radius:12px; margin-bottom:10px; }
+  .link-box { background: var(--bg-input); border:1px solid var(--border-color); padding:12px; border-radius:12px; margin-top:10px; font-size:12px; color: var(--text-muted); }
+  .link-box a { color: var(--primary); font-weight:700; text-decoration:none; }
+  .link-box a:hover { text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -120,11 +108,10 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- PANGGIL FIREBASE SDK -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, deleteDoc, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // =====================================================================
 // ⚠️ GANTI DENGAN FIREBASECONFIG MILIKMU DARI FIREBASE CONSOLE ⚠️
@@ -137,14 +124,12 @@ const firebaseConfig = {
     messagingSenderId: "467633749442",
     appId: "1:467633749442:web:1433994ca2d1ab3f04ea5b"
   };
-
 // =====================================================================
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* ============ DATA SURAH (Sama seperti versi TrebEdit) ============ */
 const SURAH = [
 ["Al-Fatihah",7,1,1],["Al-Baqarah",286,2,49],["Ali Imran",200,50,76],["An-Nisa",176,77,106],
 ["Al-Maidah",120,106,127],["Al-An'am",165,128,150],["Al-A'raf",206,151,176],["Al-Anfal",75,177,186],
@@ -177,15 +162,11 @@ const SURAH = [
 ["Al-Falaq",5,604,604],["An-Nas",6,604,604]
 ];
 
-/* ============ STATE & HELPERS ============ */
-let currentUser = null;      // User Auth
-let userProfile = null;      // Data dari /users/{uid}
-let santriList = [];         // Data santri dari /santri
-let laporanList = [];        // Data laporan dari /laporan
+let currentUser = null; let userProfile = null; let santriList = []; let laporanList = [];
 let liburConfig = { awal: "", akhir: "" };
-let filterPeriod = "hari";
-let inputMode = "juz";
-let tanggalInput = new Date().toISOString().slice(0,10);
+let linkTips = { url: "", judul: "" };
+let filterPeriodLocal = "hari"; let inputModeLocal = "juz"; let tanggalInputLocal = new Date().toISOString().slice(0,10);
+const DOMAIN = "murajaah.app";
 
 const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0,10);
@@ -197,16 +178,22 @@ function toast(m) { const t=$("toast"); t.textContent=m; t.classList.add("show")
 function getWeekRange(s) { const d=new Date(s+"T00:00:00"); const day=d.getDay(); const diff=day===0?-6:1-day; const mon=new Date(d); mon.setDate(d.getDate()+diff); const sun=new Date(mon); sun.setDate(mon.getDate()+6); return {start:mon.toISOString().slice(0,10),end:sun.toISOString().slice(0,10)}; }
 function getMonthRange(s) { const d=new Date(s+"T00:00:00"); const st=new Date(d.getFullYear(),d.getMonth(),1); const en=new Date(d.getFullYear(),d.getMonth()+1,0); return {start:st.toISOString().slice(0,10),end:en.toISOString().slice(0,10)}; }
 function initTheme() { const saved = localStorage.getItem("murojaah_theme") || 'dark'; document.documentElement.setAttribute('data-theme', saved); }
-function toggleTheme() { const c = document.documentElement.getAttribute('data-theme'); const n = c === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); localStorage.setItem("murojaah_theme", n); const b = $("btnTheme"); if(b) b.textContent = n==='dark'?'🌙':'☀️'; }
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem("murojaah_theme", next);
+  const b = $("btnTheme");
+  if (b) b.textContent = next === 'dark' ? '🌙' : '☀️';
+}
+window.toggleTheme = toggleTheme;
 
-/* ============ LOGIKA HITUNG ============ */
 function hitungJuz(juz) { return juz === 30 ? 22 : 20; }
 function hitungJuzRange(jAwal, jAkhir) {
   if (jAkhir < jAwal) return 0; let total = 0;
   for (let j = jAwal; j <= jAkhir; j++) total += hitungJuz(j);
   return total;
 }
-// Menggunakan rumus halaman fisik (sudah diperbaiki)
 function hitungSurahRange(iAwal, iAkhir, aAwal, aAkhir, kali) {
   if (iAkhir < iAwal) return 0;
   let totalHal = 0;
@@ -228,18 +215,15 @@ function hitungSurahRange(iAwal, iAkhir, aAwal, aAkhir, kali) {
   return round2(totalHal * kali);
 }
 
-/* ============ AUTH & INIT ============ */
 initTheme();
 
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     currentUser = user;
-    // Ambil profil user
-    const docRef = doc(db, "users", user.uid);
-    const docSnap = await getDoc(docRef);
+    const docSnap = await getDoc(doc(db, "users", user.uid));
     if (docSnap.exists()) {
       userProfile = docSnap.data();
-      loadRealtimeData(); // Mulai tarik data realtime
+      loadRealtimeData();
       renderApp();
     } else {
       toast("Akses ditolak: Profil tidak ditemukan.");
@@ -250,71 +234,65 @@ onAuthStateChanged(auth, async (user) => {
     if (window.unsubSantri) window.unsubSantri();
     if (window.unsubLaporan) window.unsubLaporan();
     if (window.unsubLibur) window.unsubLibur();
+    if (window.unsubLink) window.unsubLink();
     renderLogin();
   }
 });
 
 function loadRealtimeData() {
-  // Dengarkan perubahan data Santri
   window.unsubSantri = onSnapshot(collection(db, "santri"), (snap) => {
     santriList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    // Urutkan berdasarkan nama
     santriList.sort((a,b) => a.nama.localeCompare(b.nama));
     renderApp();
   });
-
-  // Dengarkan perubahan data Laporan
   window.unsubLaporan = onSnapshot(collection(db, "laporan"), (snap) => {
     laporanList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderApp();
   });
-
-  // Dengarkan pengaturan libur
   window.unsubLibur = onSnapshot(doc(db, "pengaturan", "libur"), (docSnap) => {
-    if (docSnap.exists()) {
-      liburConfig = docSnap.data();
-      renderApp();
-    }
+    if (docSnap.exists()) { liburConfig = docSnap.data(); renderApp(); }
+  });
+  window.unsubLink = onSnapshot(doc(db, "pengaturan", "link"), (docSnap) => {
+    if (docSnap.exists()) { linkTips = docSnap.data(); renderApp(); }
   });
 }
 
 async function doLogin() {
-  const email = $("email").value.trim();
+  let inputUser = $("email").value.trim().toLowerCase();
   const password = $("password").value;
   const btn = $("btnLogin");
-  if (!email || !password) { $("loginErr").textContent = "Email & Password wajib diisi!"; return; }
+  if (!inputUser || !password) { $("loginErr").textContent = "Username & Password wajib diisi!"; return; }
   btn.disabled = true; btn.textContent = "Memproses...";
+  if (!inputUser.includes('@')) inputUser = inputUser + '@' + DOMAIN;
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(auth, inputUser, password);
   } catch (e) {
-    $("loginErr").textContent = "Email atau password salah!";
+    $("loginErr").textContent = "Username atau password salah!";
     btn.disabled = false; btn.textContent = "Masuk";
   }
 }
 window.doLogin = doLogin;
-
 function logout() { signOut(auth); }
 window.logout = logout;
 
-/* ============ RENDER UTAMA ============ */
 function renderLogin() {
   $("app").innerHTML = `
     <div class="login-box">
       <div class="icon">📖</div>
       <h1>Laporan Murojaah</h1>
-      <p class="sub">Masuk menggunakan Email & Password</p>
+      <p class="sub">Masuk menggunakan Username & Password</p>
       <div class="error" id="loginErr" style="color:#fc8181;font-size:12px;text-align:center;min-height:16px;margin-bottom:6px"></div>
-      <input id="email" type="email" placeholder="Email" autocomplete="username">
+      <input id="email" type="text" placeholder="Username (misal: fauzan)" autocomplete="username">
       <input id="password" type="password" placeholder="Password" autocomplete="current-password">
       <button id="btnLogin" onclick="doLogin()">Masuk</button>
       <p class="muted" style="text-align:center;margin-top:16px;">Gunakan akun yang diberikan Guru.</p>
+      <div class="hadits-box">
+        <div class="hadits-text">“Sesungguhnya Allah mempunyai keluarga di antara manusia, para sahabat bertanya, “Siapakah mereka ya Rasulullah?” Rasul menjawab, “Para ahli Al Qur’an. Merekalah keluarga Allah dan hamba pilihanNya”</div>
+        <div class="hadits-source">(HR. Ahmad)</div>
+      </div>
     </div>`;
   $("password").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
 }
-
-let filterPeriodLocal = "hari";
-let inputModeLocal = "juz";
-let tanggalInputLocal = today();
 
 function renderApp() {
   if (!currentUser || !userProfile) return;
@@ -332,7 +310,6 @@ function renderApp() {
     </div>
     ${isGuru ? renderGuruTop() : renderOrtuTop()}
     <div class="grid-3">${isGuru ? renderGuruStats() : renderOrtuStats()}</div>
-    
     <div class="card">
       <h3>🏆 Ranking Santri</h3>
       <div class="tabs">
@@ -345,37 +322,57 @@ function renderApp() {
       ${renderLiburSetting(isGuru)}
       ${renderRanking()}
     </div>
-    
     ${isGuru ? renderGuruTable() : renderOrtuTable()}
     ${isGuru ? renderCsvSection() : ''}
+    <div class="card">
+      <h3>📚 Tips Menghafal</h3>
+      ${isGuru ? renderLinkSetting() : renderLinkView()}
+    </div>
   `;
   window.setPeriod = (p) => { filterPeriodLocal = p; renderApp(); };
 }
 
-/* ============ LOGIKA GURU ============ */
 function renderLiburSetting(isGuru) {
   if (!isGuru) return '';
   return `
     <div class="box-libur">
       <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:8px">⚙️ Pengaturan Rentang Liburan</div>
       <div class="row-2">
-        <div>
-          <label class="label-input" style="margin-top:0">Mulai Libur</label>
-          <input type="date" id="liburAwal" value="${liburConfig.awal || ''}" style="margin-bottom:0" onchange="simpanLibur()">
-        </div>
-        <div>
-          <label class="label-input" style="margin-top:0">Selesai Libur</label>
-          <input type="date" id="liburAkhir" value="${liburConfig.akhir || ''}" style="margin-bottom:0" onchange="simpanLibur()">
-        </div>
+        <div><label class="label-input" style="margin-top:0">Mulai Libur</label><input type="date" id="liburAwal" value="${liburConfig.awal || ''}" style="margin-bottom:0" onchange="simpanLibur()"></div>
+        <div><label class="label-input" style="margin-top:0">Selesai Libur</label><input type="date" id="liburAkhir" value="${liburConfig.akhir || ''}" style="margin-bottom:0" onchange="simpanLibur()"></div>
       </div>
     </div>`;
 }
 async function simpanLibur() {
-  const a = $("liburAwal").value; const b = $("liburAkhir").value;
-  await setDoc(doc(db, "pengaturan", "libur"), { awal: a, akhir: b });
+  await setDoc(doc(db, "pengaturan", "libur"), { awal: $("liburAwal").value, akhir: $("liburAkhir").value });
   toast("✅ Jadwal libur disimpan");
 }
 window.simpanLibur = simpanLibur;
+
+function renderLinkSetting() {
+  return `
+    <div class="box-libur">
+      <div style="font-size:11px;font-weight:700;color:var(--primary);margin-bottom:8px">⚙️ Atur Link Tips (Khusus Guru)</div>
+      <label class="label-input">Judul / Keterangan</label>
+      <input id="linkJudul" placeholder="mis: Cara Menghafal Al-Qur'an" value="${linkTips.judul || ''}" style="margin-bottom:8px">
+      <label class="label-input">URL YouTube</label>
+      <input id="linkUrl" placeholder="https://youtube.com/..." value="${linkTips.url || ''}" style="margin-bottom:8px">
+      <button class="btn-csv" onclick="simpanLink()">Simpan Link</button>
+    </div>`;
+}
+async function simpanLink() {
+  const judul = $("linkJudul").value.trim();
+  const url = $("linkUrl").value.trim();
+  if (!url) { toast("URL tidak boleh kosong!"); return; }
+  await setDoc(doc(db, "pengaturan", "link"), { judul, url });
+  toast("✅ Link tips disimpan");
+}
+window.simpanLink = simpanLink;
+
+function renderLinkView() {
+  if (!linkTips.url) return `<p class="muted">Belum ada link tips dari Guru.</p>`;
+  return `<div class="link-box">${linkTips.judul || "Tonton video panduan:"}<br><a href="${linkTips.url}" target="_blank">▶️ Buka di YouTube</a></div>`;
+}
 
 function renderGuruTop() {
   const filled = new Set(laporanList.filter(d => d.tanggal === today()).map(d => d.santri));
@@ -388,274 +385,108 @@ function renderGuruTop() {
     ${belum.length ? `<div class="muted">Belum: ${belum.map(s=>s.nama.split(" ")[0]).join(", ")}</div>` : '<div class="muted" style="color:#68d391">🎉 Semua sudah mengisi!</div>'}
   </div>`;
 }
-
 function renderGuruStats() {
   const hariIni = laporanList.filter(d => d.tanggal === today());
-  const halHari = round2(hariIni.reduce((s,d) => s + (d.halaman||0), 0));
-  const halAll = round2(laporanList.reduce((s,d) => s + (d.halaman||0), 0));
-  return `
-    <div class="stat"><div class="num">${santriList.length}</div><div class="lbl">Santri</div></div>
-    <div class="stat"><div class="num">${halHari}</div><div class="lbl">Hal Hari Ini</div></div>
-    <div class="stat"><div class="num">${halAll}</div><div class="lbl">Total Hal</div></div>`;
+  return `<div class="stat"><div class="num">${santriList.length}</div><div class="lbl">Santri</div></div>
+    <div class="stat"><div class="num">${round2(hariIni.reduce((s,d) => s + (d.halaman||0), 0))}</div><div class="lbl">Hal Hari Ini</div></div>
+    <div class="stat"><div class="num">${round2(laporanList.reduce((s,d) => s + (d.halaman||0), 0))}</div><div class="lbl">Total Hal</div></div>`;
 }
-
 function renderGuruTable() {
   const rows = santriList.map(s => {
     const rec = laporanList.find(d => d.santri === s.nama && d.tanggal === today());
-    return `<tr><td>${s.nama.split(" ")[0]}</td>
-      <td>${rec ? '<span class="badge ok">✅</span>' : '<span class="badge no">–</span>'}</td>
-      <td>${rec ? (rec.detail || '-') : '-'}</td>
-      <td>${rec ? rec.halaman : '-'}</td></tr>`;
+    return `<tr><td>${s.nama.split(" ")[0]}</td><td>${rec ? '<span class="badge ok">✅</span>' : '<span class="badge no">–</span>'}</td><td>${rec ? (rec.detail || '-') : '-'}</td><td>${rec ? rec.halaman : '-'}</td></tr>`;
   }).join('');
-  return `<div class="card"><h3>📋 Rekap Hari Ini</h3>
-    <table><thead><tr><th>Nama</th><th>Status</th><th>Detail</th><th>Hal</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+  return `<div class="card"><h3>📋 Rekap Hari Ini</h3><table><thead><tr><th>Nama</th><th>Status</th><th>Detail</th><th>Hal</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-
 function renderCsvSection() {
-  return `
-    <div class="card">
-      <h3>⚙️ Menu Guru</h3>
+  return `<div class="card"><h3>⚙️ Menu Guru</h3>
       <p class="muted" style="margin-bottom:10px;line-height:1.6">Kelola nama santri atau unduh data laporan.</p>
       <button class="btn-outline" style="margin-bottom:10px" onclick="bukaKelolaSantri()">👥 Kelola Daftar Santri</button>
-      <button class="btn-csv" onclick="downloadCSV()">⬇️ Unduh Data (CSV)</button>
-    </div>`;
+      <button class="btn-csv" onclick="downloadCSV()">⬇️ Unduh Data (CSV)</button></div>`;
 }
-
-// MANAJEMEN SANTRI (KHUSUS GURU)
 function bukaKelolaSantri() {
-  const list = santriList.map(s => `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:10px; border-radius:10px; margin-bottom:8px;">
-      <div><b>${s.nama}</b></div>
-      <button style="width:auto; padding:6px 12px; background:rgba(252,129,129,.2); color:#fc8181; font-size:11px;" onclick="hapusSantri('${s.id}')">Hapus</button>
-    </div>
-  `).join('');
-
-  const modal = document.createElement("div");
-  modal.id = "modalSantri";
+  const list = santriList.map(s => `<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:10px; border-radius:10px; margin-bottom:8px;"><div><b>${s.nama}</b></div><button style="width:auto; padding:6px 12px; background:rgba(252,129,129,.2); color:#fc8181; font-size:11px;" onclick="hapusSantri('${s.id}')">Hapus</button></div>`).join('');
+  const modal = document.createElement("div"); modal.id = "modalSantri";
   modal.style = "position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:999; display:flex; justify-content:center; align-items:center; padding:20px;";
-  modal.innerHTML = `
-    <div style="background:var(--bg-card); width:100%; max-width:400px; border-radius:20px; padding:20px; max-height:80vh; overflow-y:auto; border:1px solid var(--border-color);">
-      <h3 style="margin-bottom:15px; color:var(--text-main)">👥 Kelola Santri</h3>
-      <input id="namaSantriBaru" placeholder="Nama Panggilan Santri" style="margin-bottom:10px;">
-      <button onclick="tambahSantri()" style="margin-bottom:20px;">+ Tambah Santri</button>
-      <hr style="border-color:var(--border-color); margin-bottom:15px;">
-      <div id="listSantri">${list || '<p class="muted">Belum ada santri.</p>'}</div>
-      <button class="btn-outline" style="margin-top:15px;" onclick="document.getElementById('modalSantri').remove()">Tutup</button>
-    </div>
-  `;
+  modal.innerHTML = `<div style="background:var(--bg-card); width:100%; max-width:400px; border-radius:20px; padding:20px; max-height:80vh; overflow-y:auto; border:1px solid var(--border-color);"><h3 style="margin-bottom:15px; color:var(--text-main)">👥 Kelola Santri</h3><input id="namaSantriBaru" placeholder="Nama Panggilan Santri" style="margin-bottom:10px;"><button onclick="tambahSantri()" style="margin-bottom:20px;">+ Tambah Santri</button><hr style="border-color:var(--border-color); margin-bottom:15px;"><div id="listSantri">${list || '<p class="muted">Belum ada santri.</p>'}</div><button class="btn-outline" style="margin-top:15px;" onclick="document.getElementById('modalSantri').remove()">Tutup</button></div>`;
   document.body.appendChild(modal);
 }
 window.bukaKelolaSantri = bukaKelolaSantri;
-
-async function tambahSantri() {
-  const nama = $("namaSantriBaru").value.trim();
-  if (!nama) { toast("Nama tidak boleh kosong!"); return; }
-  await setDoc(doc(collection(db, "santri")), { nama });
-  toast("✅ Santri ditambahkan");
-  document.getElementById('modalSantri').remove();
-  setTimeout(bukaKelolaSantri, 300); // Buka lagi modalnya
-}
+async function tambahSantri() { const nama = $("namaSantriBaru").value.trim(); if(!nama){toast("Nama kosong!");return;} await setDoc(doc(collection(db, "santri")), { nama }); toast("✅ Ditambahkan"); document.getElementById('modalSantri').remove(); setTimeout(bukaKelolaSantri, 300); }
 window.tambahSantri = tambahSantri;
-
-async function hapusSantri(id) {
-  if (!confirm("Yakin hapus santri ini?")) return;
-  await deleteDoc(doc(db, "santri", id));
-  toast("🗑️ Santri dihapus");
-  document.getElementById('modalSantri').remove();
-  setTimeout(bukaKelolaSantri, 300);
-}
+async function hapusSantri(id) { if(!confirm("Hapus santri ini?"))return; await deleteDoc(doc(db, "santri", id)); toast("🗑️ Dihapus"); document.getElementById('modalSantri').remove(); setTimeout(bukaKelolaSantri, 300); }
 window.hapusSantri = hapusSantri;
-
-// CSV
 function downloadCSV() {
-  if (laporanList.length === 0) { toast("Belum ada data untuk diunduh."); return; }
+  if (laporanList.length === 0) { toast("Belum ada data."); return; }
   const sorted = [...laporanList].sort((a,b) => b.tanggal.localeCompare(a.tanggal));
   const header = ["Tanggal","Santri","Mode","Detail","Halaman"];
   const rows = sorted.map(d => [ d.tanggal, d.santri, d.mode || "", (d.detail || "").replace(/,/g, ";"), d.halaman ?? "" ]);
-  let csv = header.join(",") + "\n";
-  csv += rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  let csv = header.join(",") + "\n" + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-murojaah-${today()}.csv`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
-  toast("✅ File CSV berhasil diunduh!");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `laporan-murojaah-${today()}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+  toast("✅ CSV diunduh!");
 }
 window.downloadCSV = downloadCSV;
 
-/* ============ LOGIKA ORANGTUA (ISI LAPORAN) ============ */
 function renderOrtuTop() {
-  return `
-    <div class="card">
-      <h3>✍️ Isi Laporan</h3>
-      <div class="mode-tabs">
-        <div class="mode-tab ${inputModeLocal==='juz'?'active':''}" onclick="setMode('juz')">📚 Per Juz</div>
-        <div class="mode-tab ${inputModeLocal==='surah'?'active':''}" onclick="setMode('surah')">📖 Per Surah</div>
-      </div>
-      ${inputModeLocal === 'juz' ? formJuz() : formSurah()}
-    </div>`;
+  return `<div class="card"><h3>✍️ Isi Laporan</h3><div class="mode-tabs"><div class="mode-tab ${inputModeLocal==='juz'?'active':''}" onclick="setMode('juz')">📚 Per Juz</div><div class="mode-tab ${inputModeLocal==='surah'?'active':''}" onclick="setMode('surah')">📖 Per Surah</div></div>${inputModeLocal === 'juz' ? formJuz() : formSurah()}</div>`;
 }
 function setMode(m) { inputModeLocal = m; renderApp(); }
 window.setMode = setMode;
-
 function formJuz() {
   let optAwal = "", optAkhir = "";
-  for (let i = 1; i <= 30; i++) {
-    const hal = hitungJuz(i);
-    optAwal += `<option value="${i}">Juz ${i} (${hal} hal)</option>`;
-    optAkhir += `<option value="${i}">Juz ${i}</option>`;
-  }
-  return `
-    <label class="label-input">Pilih Tanggal Mengisi</label>
-    <input type="date" id="tglJuz" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value">
-    <label class="label-input">Juz Awal</label>
-    <select id="juzAwal" onchange="updatePreviewJuz()">${optAwal}</select>
-    <label class="label-input">Juz Akhir</label>
-    <select id="juzAkhir" onchange="updatePreviewJuz()">${optAkhir}</select>
-    <div class="preview-box" id="previewJuz"></div>
-    <button id="btnSimpanJuz" onclick="submitJuz()">Simpan Laporan</button>`;
+  for (let i = 1; i <= 30; i++) { const hal = hitungJuz(i); optAwal += `<option value="${i}">Juz ${i} (${hal} hal)</option>`; optAkhir += `<option value="${i}">Juz ${i}</option>`; }
+  return `<label class="label-input">Pilih Tanggal Mengisi</label><input type="date" id="tglJuz" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value"><label class="label-input">Juz Awal</label><select id="juzAwal" onchange="updatePreviewJuz()">${optAwal}</select><label class="label-input">Juz Akhir</label><select id="juzAkhir" onchange="updatePreviewJuz()">${optAkhir}</select><div class="preview-box" id="previewJuz"></div><button id="btnSimpanJuz" onclick="submitJuz()">Simpan Laporan</button>`;
 }
-
-function updatePreviewJuz() {
-  const a = parseInt($("juzAwal").value); const b = parseInt($("juzAkhir").value);
-  const box = $("previewJuz"); if (!box) return;
-  if (b < a) { box.innerHTML = `<b>⚠️ Juz akhir tidak boleh lebih kecil.</b>`; return; }
-  const total = hitungJuzRange(a, b);
-  box.innerHTML = a === b ? `📖 Juz ${a} (${total} halaman)` : `📖 Juz ${a}–${b} (${b-a+1} juz, ${total} halaman)`;
-}
+function updatePreviewJuz() { const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const box=$("previewJuz");if(!box)return;if(b<a){box.innerHTML=`<b>⚠️ Juz akhir tidak valid.</b>`;return;}const total=hitungJuzRange(a,b);box.innerHTML = a===b ? `📖 Juz ${a} (${total} halaman)` : `📖 Juz ${a}–${b} (${total} halaman)`; }
 window.updatePreviewJuz = updatePreviewJuz;
-
 async function submitJuz() {
-  const a = parseInt($("juzAwal").value); const b = parseInt($("juzAkhir").value); const tgl = $("tglJuz").value;
-  if (!tgl) { toast("Pilih tanggal!"); return; }
-  if (b < a) { toast("Juz akhir harus ≥ juz awal!"); return; }
-  const btn = $("btnSimpanJuz"); btn.disabled = true; btn.textContent = "Menyimpan...";
-  
-  const hal = hitungJuzRange(a, b);
-  const detail = a === b ? `Juz ${a}` : `Juz ${a}–${b}`;
-  const idDoc = `${userProfile.santri.replace(/\s/g, '')}_${tgl}`; // ID unik per santri per tanggal
-  
-  await setDoc(doc(db, "laporan", idDoc), {
-    uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl,
-    mode: "juz", detail, halaman: hal, timestamp: Date.now()
-  });
-  
-  toast("✅ " + detail + " tersimpan!");
-  btn.disabled = false; btn.textContent = "Simpan Laporan";
+  const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const tgl=$("tglJuz").value;if(!tgl){toast("Pilih tanggal!");return;}if(b<a){toast("Juz tidak valid!");return;}
+  const btn=$("btnSimpanJuz");btn.disabled=true;btn.textContent="Menyimpan...";
+  const hal=hitungJuzRange(a,b);const detail = a===b ? `Juz ${a}` : `Juz ${a}–${b}`;const idDoc=`${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
+  await setDoc(doc(db, "laporan", idDoc), { uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl, mode: "juz", detail, halaman: hal, timestamp: Date.now() });
+  toast("✅ Tersimpan!");btn.disabled=false;btn.textContent="Simpan Laporan";
 }
 window.submitJuz = submitJuz;
-
 function formSurah() {
   const opts = SURAH.map((s, i) => `<option value="${i}">${i+1}. ${s[0]} (${s[1]} ayat)</option>`).join("");
-  return `
-    <label class="label-input">Pilih Tanggal Mengisi</label>
-    <input type="date" id="tglSurah" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value">
-    <label class="label-input">Surah Awal</label>
-    <select id="surahAwal" onchange="updatePreviewSurah()">${opts}</select>
-    <label class="label-input">Surah Akhir</label>
-    <select id="surahAkhir" onchange="updatePreviewSurah()">${opts}</select>
-    <div class="row-2">
-      <div><label class="label-input">Ayat Awal</label><input id="ayatAwal" type="number" min="1" value="1" oninput="updatePreviewSurah()"></div>
-      <div><label class="label-input">Ayat Akhir</label><input id="ayatAkhir" type="number" min="1" placeholder="mis. 10" oninput="updatePreviewSurah()"></div>
-    </div>
-    <label class="label-input">Diulang berapa kali?</label>
-    <input id="kaliBaca" type="number" min="1" value="1" oninput="updatePreviewSurah()">
-    <div class="preview-box" id="previewSurah">Isi data untuk melihat perkiraan halaman.</div>
-    <button id="btnSimpanSurah" onclick="submitSurah()">Simpan Laporan</button>`;
+  return `<label class="label-input">Pilih Tanggal Mengisi</label><input type="date" id="tglSurah" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value"><label class="label-input">Surah Awal</label><select id="surahAwal" onchange="updatePreviewSurah()">${opts}</select><label class="label-input">Surah Akhir</label><select id="surahAkhir" onchange="updatePreviewSurah()">${opts}</select><div class="row-2"><div><label class="label-input">Ayat Awal</label><input id="ayatAwal" type="number" min="1" value="1" oninput="updatePreviewSurah()"></div><div><label class="label-input">Ayat Akhir</label><input id="ayatAkhir" type="number" min="1" placeholder="mis. 10" oninput="updatePreviewSurah()"></div></div><label class="label-input">Diulang berapa kali?</label><input id="kaliBaca" type="number" min="1" value="1" oninput="updatePreviewSurah()"><div class="preview-box" id="previewSurah"></div><button id="btnSimpanSurah" onclick="submitSurah()">Simpan Laporan</button>`;
 }
-
 function updatePreviewSurah() {
-  const iA = parseInt($("surahAwal").value); const iB = parseInt($("surahAkhir").value);
-  const aA = parseInt($("ayatAwal").value) || 1; const aB = parseInt($("ayatAkhir").value) || 0;
-  const kali = parseInt($("kaliBaca").value) || 1; const box = $("previewSurah"); if (!box) return;
-
-  if (iB < iA) { box.innerHTML = `<b>⚠️ Surah akhir tidak boleh sebelum surah awal.</b>`; return; }
-  if (aB < aA) { box.innerHTML = `<b>⚠️ Ayat akhir harus ≥ ayat awal.</b>`; return; }
-  const sA = SURAH[iA]; const sB = SURAH[iB];
-  if (aB > sB[1]) { box.innerHTML = `<b>⚠️ Ayat akhir melebihi total ${sB[1]} ayat (${sB[0]}).</b>`; return; }
-
-  const hal = hitungSurahRange(iA, iB, aA, aB, kali);
-  let ket = iA === iB ? `${sA[0]} ayat ${aA}–${aB} × ${kali} kali` : `${sA[0]} ${aA}… – ${sB[0]} …${aB} ×${kali}`;
-  box.innerHTML = `📖 ${ket}<br><b>≈ ${hal} halaman</b>`;
+  const iA=parseInt($("surahAwal").value);const iB=parseInt($("surahAkhir").value);const aA=parseInt($("ayatAwal").value)||1;const aB=parseInt($("ayatAkhir").value)||0;const kali=parseInt($("kaliBaca").value)||1;const box=$("previewSurah");if(!box)return;
+  if(iB<iA){box.innerHTML=`<b>⚠️ Surah tidak valid.</b>`;return;}if(aB<aA){box.innerHTML=`<b>⚠️ Ayat tidak valid.</b>`;return;}const sA=SURAH[iA];const sB=SURAH[iB];if(aB>sB[1]){box.innerHTML=`<b>⚠️ Ayat melebihi total.</b>`;return;}
+  const hal=hitungSurahRange(iA,iB,aA,aB,kali);let ket=iA===iB?`${sA[0]} ${aA}–${aB} ×${kali}`:`${sA[0]} ${aA}… – ${sB[0]} …${aB} ×${kali}`;box.innerHTML=`📖 ${ket}<br><b>≈ ${hal} halaman</b>`;
 }
 window.updatePreviewSurah = updatePreviewSurah;
-
 async function submitSurah() {
-  const iA = parseInt($("surahAwal").value); const iB = parseInt($("surahAkhir").value);
-  const aA = parseInt($("ayatAwal").value) || 1; const aB = parseInt($("ayatAkhir").value) || 0;
-  const kali = parseInt($("kaliBaca").value) || 1; const tgl = $("tglSurah").value;
-  
-  if (!tgl) { toast("Pilih tanggal!"); return; }
-  const sA = SURAH[iA]; const sB = SURAH[iB];
-  if (iB < iA) { toast("Surah akhir harus ≥ surah awal!"); return; }
-  if (aB < aA) { toast("Ayat akhir harus ≥ ayat awal!"); return; }
-  if (aB > sB[1]) { toast("Ayat akhir melebihi total " + sB[1] + " ayat!"); return; }
-
-  const hal = hitungSurahRange(iA, iB, aA, aB, kali);
-  if (hal <= 0) { toast("Isi data dengan benar!"); return; }
-  
-  const btn = $("btnSimpanSurah"); btn.disabled = true; btn.textContent = "Menyimpan...";
-  const detail = iA === iB ? `${sA[0]} ${aA}–${aB} ×${kali}` : `${sA[0]} ${aA}… – ${sB[0]} …${aB} ×${kali}`;
-  const idDoc = `${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
-
-  await setDoc(doc(db, "laporan", idDoc), {
-    uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl,
-    mode: "surah", detail, halaman: hal, timestamp: Date.now()
-  });
-  
-  toast("✅ Tersimpan: " + hal + " halaman");
-  btn.disabled = false; btn.textContent = "Simpan Laporan";
+  const iA=parseInt($("surahAwal").value);const iB=parseInt($("surahAkhir").value);const aA=parseInt($("ayatAwal").value)||1;const aB=parseInt($("ayatAkhir").value)||0;const kali=parseInt($("kaliBaca").value)||1;const tgl=$("tglSurah").value;
+  if(!tgl){toast("Pilih tanggal!");return;}const sA=SURAH[iA];const sB=SURAH[iB];if(iB<iA){toast("Surah tidak valid");return;}if(aB<aA){toast("Ayat tidak valid");return;}if(aB>sB[1]){toast("Ayat melebihi total");return;}
+  const hal=hitungSurahRange(iA,iB,aA,aB,kali);if(hal<=0){toast("Isi data!");return;}
+  const btn=$("btnSimpanSurah");btn.disabled=true;btn.textContent="Menyimpan...";
+  const detail=iA===iB?`${sA[0]} ${aA}–${aB} ×${kali}`:`${sA[0]} ${aA}… – ${sB[0]} …${aB} ×${kali}`;const idDoc=`${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
+  await setDoc(doc(db, "laporan", idDoc), { uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl, mode: "surah", detail, halaman: hal, timestamp: Date.now() });
+  toast("✅ Tersimpan!");btn.disabled=false;btn.textContent="Simpan Laporan";
 }
 window.submitSurah = submitSurah;
-
 function renderOrtuStats() {
-  const mine = laporanList.filter(d => d.santri === userProfile.santri);
-  const totalHal = round2(mine.reduce((s,d) => s + (d.halaman||0), 0));
-  const hariIni = mine.find(d => d.tanggal === today());
-  return `
-    <div class="stat"><div class="num">${totalHal}</div><div class="lbl">Total Halaman</div></div>
-    <div class="stat"><div class="num">${mine.length}</div><div class="lbl">Sesi Laporan</div></div>
-    <div class="stat"><div class="num" style="font-size:14px;padding-top:4px">
-      ${hariIni ? '<span class="badge ok">✅ Sudah</span>' : '<span class="badge no">⏳ Belum</span>'}
-    </div><div class="lbl">Hari Ini</div></div>`;
+  const mine = laporanList.filter(d => d.santri === userProfile.santri);const totalHal = round2(mine.reduce((s,d) => s + (d.halaman||0), 0));const hariIni = mine.find(d => d.tanggal === today());
+  return `<div class="stat"><div class="num">${totalHal}</div><div class="lbl">Total Halaman</div></div><div class="stat"><div class="num">${mine.length}</div><div class="lbl">Sesi Laporan</div></div><div class="stat"><div class="num" style="font-size:14px;padding-top:4px">${hariIni ? '<span class="badge ok">✅ Sudah</span>' : '<span class="badge no">⏳ Belum</span>'}</div><div class="lbl">Hari Ini</div></div>`;
 }
-
 function renderOrtuTable() {
   const mine = laporanList.filter(d => d.santri === userProfile.santri).sort((a,b) => b.tanggal.localeCompare(a.tanggal));
-  return `<div class="card"><h3>📋 Riwayat Saya</h3>
-    ${mine.length === 0 ? '<p class="muted">Belum ada laporan.</p>' : `
-    <table><thead><tr><th>Tgl/Bln/Thn</th><th>Detail</th><th>Halaman</th></tr></thead>
-    <tbody>${mine.map(d => `<tr><td>${fmtDateShort(d.tanggal)}</td><td>${d.detail || '-'}</td><td>${d.halaman}</td></tr>`).join('')}</tbody></table>`}
-  </div>`;
+  return `<div class="card"><h3>📋 Riwayat Saya</h3>${mine.length === 0 ? '<p class="muted">Belum ada laporan.</p>' : `<table><thead><tr><th>Tgl/Bln/Thn</th><th>Detail</th><th>Halaman</th></tr></thead><tbody>${mine.map(d => `<tr><td>${fmtDateShort(d.tanggal)}</td><td>${d.detail || '-'}</td><td>${d.halaman}</td></tr>`).join('')}</tbody></table>`}</div>`;
 }
-
-/* ============ RANKING ============ */
 function renderRanking() {
   const t = today(); let filtered;
-
   if (filterPeriodLocal === "hari") filtered = laporanList.filter(d => d.tanggal === t);
   else if (filterPeriodLocal === "pekan") { const r = getWeekRange(t); filtered = laporanList.filter(d => d.tanggal >= r.start && d.tanggal <= r.end); }
   else if (filterPeriodLocal === "bulan") { const r = getMonthRange(t); filtered = laporanList.filter(d => d.tanggal >= r.start && d.tanggal <= r.end); }
   else if (filterPeriodLocal === "semua") filtered = laporanList;
-  else if (filterPeriodLocal === "libur") {
-    if (liburConfig.awal && liburConfig.akhir) filtered = laporanList.filter(d => d.tanggal >= liburConfig.awal && d.tanggal <= liburConfig.akhir);
-    else return `<p class="muted" style="text-align:center;padding:10px">${userProfile.role==='guru'?'Atur tanggal mulai & selesai libur di atas.':'Belum ada jadwal libur.'}</p>`;
-  }
-
-  const totals = {};
-  filtered.forEach(d => { totals[d.santri] = (totals[d.santri] || 0) + (d.halaman || 0); });
+  else if (filterPeriodLocal === "libur") { if (liburConfig.awal && liburConfig.akhir) filtered = laporanList.filter(d => d.tanggal >= liburConfig.awal && d.tanggal <= liburConfig.akhir); else return `<p class="muted" style="text-align:center;padding:10px">${userProfile.role==='guru'?'Atur tanggal libur.':'Belum ada jadwal.'}</p>`; }
+  const totals = {}; filtered.forEach(d => { totals[d.santri] = (totals[d.santri] || 0) + (d.halaman || 0); });
   const arr = Object.entries(totals).sort((a,b) => b[1] - a[1]);
-  
-  if (arr.length === 0) return '<p class="muted">Belum ada data untuk periode ini.</p>';
-
-  return arr.map(([nama, val], i) => {
-    const cls = i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : "";
-    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1);
-    return `<div class="rank-item ${cls}">
-      <div class="rank-num">${medal}</div>
-      <div class="rank-name">${nama.split(" ").slice(0,2).join(" ")}</div>
-      <div class="rank-value">${round2(val)} halaman</div>
-    </div>`;
-  }).join('');
+  if (arr.length === 0) return '<p class="muted">Belum ada data.</p>';
+  return arr.map(([nama, val], i) => { const cls = i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : ""; const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1); return `<div class="rank-item ${cls}"><div class="rank-num">${medal}</div><div class="rank-name">${nama.split(" ").slice(0,2).join(" ")}</div><div class="rank-value">${round2(val)} halaman</div></div>`; }).join('');
 }
 </script>
 </body>
