@@ -165,11 +165,22 @@ const SURAH = [
 let currentUser = null; let userProfile = null; let santriList = []; let laporanList = [];
 let liburConfig = { awal: "", akhir: "" };
 let linkTips = { url: "", judul: "" };
-let filterPeriodLocal = "hari"; let inputModeLocal = "juz"; let tanggalInputLocal = new Date().toISOString().slice(0,10);
-const DOMAIN = "murajaah.app";
+let filterPeriodLocal = "hari"; let inputModeLocal = "juz";
 
+// ================= PERBAIKAN TANGGAL LOKAL (WIB/WITA/WIT) =================
+function getLocalToday() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+const today = () => getLocalToday();
+let tanggalInputLocal = getLocalToday();
+// =========================================================================
+
+const DOMAIN = "murajaah.app";
 const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0,10);
 const round2 = (n) => Math.round(n * 100) / 100;
 
 function fmtDate(d) { if (!d) return "-"; const dt = new Date(d + "T00:00:00"); return dt.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); }
@@ -433,6 +444,7 @@ function renderOrtuTop() {
 }
 function setMode(m) { inputModeLocal = m; renderApp(); }
 window.setMode = setMode;
+
 function formJuz() {
   let optAwal = "", optAkhir = "";
   for (let i = 1; i <= 30; i++) { const hal = hitungJuz(i); optAwal += `<option value="${i}">Juz ${i} (${hal} hal)</option>`; optAkhir += `<option value="${i}">Juz ${i}</option>`; }
@@ -440,14 +452,20 @@ function formJuz() {
 }
 function updatePreviewJuz() { const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const box=$("previewJuz");if(!box)return;if(b<a){box.innerHTML=`<b>⚠️ Juz akhir tidak valid.</b>`;return;}const total=hitungJuzRange(a,b);box.innerHTML = a===b ? `📖 Juz ${a} (${total} halaman)` : `📖 Juz ${a}–${b} (${total} halaman)`; }
 window.updatePreviewJuz = updatePreviewJuz;
+
 async function submitJuz() {
-  const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const tgl=$("tglJuz").value;if(!tgl){toast("Pilih tanggal!");return;}if(b<a){toast("Juz tidak valid!");return;}
+  const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const tgl=$("tglJuz").value;
+  if(!tgl){toast("Pilih tanggal!");return;}
+  // 🔒 Blokir tanggal masa depan
+  if (tgl > today()) { toast("❌ Tidak bisa mengisi tanggal yang belum terjadi!"); return; }
+  if(b<a){toast("Juz tidak valid!");return;}
   const btn=$("btnSimpanJuz");btn.disabled=true;btn.textContent="Menyimpan...";
   const hal=hitungJuzRange(a,b);const detail = a===b ? `Juz ${a}` : `Juz ${a}–${b}`;const idDoc=`${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
   await setDoc(doc(db, "laporan", idDoc), { uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl, mode: "juz", detail, halaman: hal, timestamp: Date.now() });
   toast("✅ Tersimpan!");btn.disabled=false;btn.textContent="Simpan Laporan";
 }
 window.submitJuz = submitJuz;
+
 function formSurah() {
   const opts = SURAH.map((s, i) => `<option value="${i}">${i+1}. ${s[0]} (${s[1]} ayat)</option>`).join("");
   return `<label class="label-input">Pilih Tanggal Mengisi</label><input type="date" id="tglSurah" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value"><label class="label-input">Surah Awal</label><select id="surahAwal" onchange="updatePreviewSurah()">${opts}</select><label class="label-input">Surah Akhir</label><select id="surahAkhir" onchange="updatePreviewSurah()">${opts}</select><div class="row-2"><div><label class="label-input">Ayat Awal</label><input id="ayatAwal" type="number" min="1" value="1" oninput="updatePreviewSurah()"></div><div><label class="label-input">Ayat Akhir</label><input id="ayatAkhir" type="number" min="1" placeholder="mis. 10" oninput="updatePreviewSurah()"></div></div><label class="label-input">Diulang berapa kali?</label><input id="kaliBaca" type="number" min="1" value="1" oninput="updatePreviewSurah()"><div class="preview-box" id="previewSurah"></div><button id="btnSimpanSurah" onclick="submitSurah()">Simpan Laporan</button>`;
@@ -458,9 +476,13 @@ function updatePreviewSurah() {
   const hal=hitungSurahRange(iA,iB,aA,aB,kali);let ket=iA===iB?`${sA[0]} ${aA}–${aB} ×${kali}`:`${sA[0]} ${aA}… – ${sB[0]} …${aB} ×${kali}`;box.innerHTML=`📖 ${ket}<br><b>≈ ${hal} halaman</b>`;
 }
 window.updatePreviewSurah = updatePreviewSurah;
+
 async function submitSurah() {
   const iA=parseInt($("surahAwal").value);const iB=parseInt($("surahAkhir").value);const aA=parseInt($("ayatAwal").value)||1;const aB=parseInt($("ayatAkhir").value)||0;const kali=parseInt($("kaliBaca").value)||1;const tgl=$("tglSurah").value;
-  if(!tgl){toast("Pilih tanggal!");return;}const sA=SURAH[iA];const sB=SURAH[iB];if(iB<iA){toast("Surah tidak valid");return;}if(aB<aA){toast("Ayat tidak valid");return;}if(aB>sB[1]){toast("Ayat melebihi total");return;}
+  if(!tgl){toast("Pilih tanggal!");return;}
+  // 🔒 Blokir tanggal masa depan
+  if (tgl > today()) { toast("❌ Tidak bisa mengisi tanggal yang belum terjadi!"); return; }
+  const sA=SURAH[iA];const sB=SURAH[iB];if(iB<iA){toast("Surah tidak valid");return;}if(aB<aA){toast("Ayat tidak valid");return;}if(aB>sB[1]){toast("Ayat melebihi total");return;}
   const hal=hitungSurahRange(iA,iB,aA,aB,kali);if(hal<=0){toast("Isi data!");return;}
   const btn=$("btnSimpanSurah");btn.disabled=true;btn.textContent="Menyimpan...";
   const detail=iA===iB?`${sA[0]} ${aA}–${aB} ×${kali}`:`${sA[0]} ${aA}… – ${sB[0]} …${aB} ×${kali}`;const idDoc=`${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
@@ -468,6 +490,7 @@ async function submitSurah() {
   toast("✅ Tersimpan!");btn.disabled=false;btn.textContent="Simpan Laporan";
 }
 window.submitSurah = submitSurah;
+
 function renderOrtuStats() {
   const mine = laporanList.filter(d => d.santri === userProfile.santri);const totalHal = round2(mine.reduce((s,d) => s + (d.halaman||0), 0));const hariIni = mine.find(d => d.tanggal === today());
   return `<div class="stat"><div class="num">${totalHal}</div><div class="lbl">Total Halaman</div></div><div class="stat"><div class="num">${mine.length}</div><div class="lbl">Sesi Laporan</div></div><div class="stat"><div class="num" style="font-size:14px;padding-top:4px">${hariIni ? '<span class="badge ok">✅ Sudah</span>' : '<span class="badge no">⏳ Belum</span>'}</div><div class="lbl">Hari Ini</div></div>`;
