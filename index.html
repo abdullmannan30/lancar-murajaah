@@ -100,6 +100,10 @@
   .link-box { background: var(--bg-input); border:1px solid var(--border-color); padding:12px; border-radius:12px; margin-top:10px; font-size:12px; color: var(--text-muted); }
   .link-box a { color: var(--primary); font-weight:700; text-decoration:none; }
   .link-box a:hover { text-decoration:underline; }
+  .btn-add-juz { width:auto; padding:8px 14px; font-size:12px; background: var(--bg-input); border:1px dashed var(--primary); color: var(--primary); border-radius:10px; font-weight:700; margin-bottom:10px; }
+  .extra-juz-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .extra-juz-row select { margin-bottom:0; flex:1; }
+  .btn-remove-juz { width:auto; padding:10px 12px; background:rgba(252,129,129,.2); border:none; color:#fc8181; border-radius:10px; font-weight:700; font-size:13px; }
 </style>
 </head>
 <body>
@@ -166,8 +170,9 @@ let currentUser = null; let userProfile = null; let santriList = []; let laporan
 let liburConfig = { awal: "", akhir: "" };
 let linkTips = { url: "", judul: "" };
 let filterPeriodLocal = "hari"; let inputModeLocal = "juz";
+let rekapTanggal = null;
+let extraJuzList = []; // untuk mode tambah juz lain
 
-// ================= PERBAIKAN TANGGAL LOKAL (WIB/WITA/WIT) =================
 function getLocalToday() {
   const d = new Date();
   const yyyy = d.getFullYear();
@@ -177,7 +182,6 @@ function getLocalToday() {
 }
 const today = () => getLocalToday();
 let tanggalInputLocal = getLocalToday();
-// =========================================================================
 
 const DOMAIN = "murajaah.app";
 const $ = id => document.getElementById(id);
@@ -293,7 +297,7 @@ function renderLogin() {
       <h1>Laporan Murojaah</h1>
       <p class="sub">Masuk menggunakan Username & Password</p>
       <div class="error" id="loginErr" style="color:#fc8181;font-size:12px;text-align:center;min-height:16px;margin-bottom:6px"></div>
-      <input id="email" type="text" placeholder="Username (misal: ali)" autocomplete="username">
+      <input id="email" type="text" placeholder="Username (misal: fauzan)" autocomplete="username">
       <input id="password" type="password" placeholder="Password" autocomplete="current-password">
       <button id="btnLogin" onclick="doLogin()">Masuk</button>
       <p class="muted" style="text-align:center;margin-top:16px;">Gunakan akun yang diberikan Guru.</p>
@@ -403,12 +407,22 @@ function renderGuruStats() {
     <div class="stat"><div class="num">${round2(laporanList.reduce((s,d) => s + (d.halaman||0), 0))}</div><div class="lbl">Total Hal</div></div>`;
 }
 function renderGuruTable() {
+  if (!rekapTanggal) rekapTanggal = today();
+  const tanggalRekap = rekapTanggal;
   const rows = santriList.map(s => {
-    const rec = laporanList.find(d => d.santri === s.nama && d.tanggal === today());
+    const rec = laporanList.find(d => d.santri === s.nama && d.tanggal === tanggalRekap);
     return `<tr><td>${s.nama.split(" ")[0]}</td><td>${rec ? '<span class="badge ok">✅</span>' : '<span class="badge no">–</span>'}</td><td>${rec ? (rec.detail || '-') : '-'}</td><td>${rec ? rec.halaman : '-'}</td></tr>`;
   }).join('');
-  return `<div class="card"><h3>📋 Rekap Hari Ini</h3><table><thead><tr><th>Nama</th><th>Status</th><th>Detail</th><th>Hal</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="card">
+    <h3>📋 Rekap Tanggal ${fmtDateShort(tanggalRekap)}</h3>
+    <label class="label-input">Pilih Tanggal Rekap</label>
+    <input type="date" id="rekapTanggal" value="${tanggalRekap}" max="${today()}" onchange="setRekapTanggal(this.value)" style="margin-bottom:12px">
+    <table><thead><tr><th>Nama</th><th>Status</th><th>Detail</th><th>Hal</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
 }
+function setRekapTanggal(val) { rekapTanggal = val; renderApp(); }
+window.setRekapTanggal = setRekapTanggal;
+
 function renderCsvSection() {
   return `<div class="card"><h3>⚙️ Menu Guru</h3>
       <p class="muted" style="margin-bottom:10px;line-height:1.6">Kelola nama santri atau unduh data laporan.</p>
@@ -442,30 +456,102 @@ window.downloadCSV = downloadCSV;
 function renderOrtuTop() {
   return `<div class="card"><h3>✍️ Isi Laporan</h3><div class="mode-tabs"><div class="mode-tab ${inputModeLocal==='juz'?'active':''}" onclick="setMode('juz')">📚 Per Juz</div><div class="mode-tab ${inputModeLocal==='surah'?'active':''}" onclick="setMode('surah')">📖 Per Surah</div></div>${inputModeLocal === 'juz' ? formJuz() : formSurah()}</div>`;
 }
-function setMode(m) { inputModeLocal = m; renderApp(); }
+function setMode(m) { inputModeLocal = m; extraJuzList = []; renderApp(); }
 window.setMode = setMode;
 
+/* ============ FORM JUZ (dengan tambah juz lain) ============ */
 function formJuz() {
   let optAwal = "", optAkhir = "";
   for (let i = 1; i <= 30; i++) { const hal = hitungJuz(i); optAwal += `<option value="${i}">Juz ${i} (${hal} hal)</option>`; optAkhir += `<option value="${i}">Juz ${i}</option>`; }
-  return `<label class="label-input">Pilih Tanggal Mengisi</label><input type="date" id="tglJuz" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value"><label class="label-input">Juz Awal</label><select id="juzAwal" onchange="updatePreviewJuz()">${optAwal}</select><label class="label-input">Juz Akhir</label><select id="juzAkhir" onchange="updatePreviewJuz()">${optAkhir}</select><div class="preview-box" id="previewJuz"></div><button id="btnSimpanJuz" onclick="submitJuz()">Simpan Laporan</button>`;
+  const extraRows = extraJuzList.map((val, idx) => {
+    let opts = "";
+    for (let i = 1; i <= 30; i++) opts += `<option value="${i}" ${i===val?'selected':''}>Juz ${i} (${hitungJuz(i)} hal)</option>`;
+    return `<div class="extra-juz-row">
+      <select onchange="updateExtraJuz(${idx}, this.value)">${opts}</select>
+      <button class="btn-remove-juz" onclick="removeExtraJuz(${idx})">✕</button>
+    </div>`;
+  }).join('');
+
+  return `
+    <label class="label-input">Pilih Tanggal Mengisi</label>
+    <input type="date" id="tglJuz" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value">
+    <label class="label-input">Juz Awal</label>
+    <select id="juzAwal" onchange="updatePreviewJuz()">${optAwal}</select>
+    <label class="label-input">Juz Akhir</label>
+    <select id="juzAkhir" onchange="updatePreviewJuz()">${optAkhir}</select>
+    <div id="extraJuzContainer">${extraRows}</div>
+    <button class="btn-add-juz" onclick="addExtraJuz()">+ Tambah Juz Lain (jika loncat)</button>
+    <div class="preview-box" id="previewJuz"></div>
+    <button id="btnSimpanJuz" onclick="submitJuz()">Simpan Laporan</button>`;
 }
-function updatePreviewJuz() { const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const box=$("previewJuz");if(!box)return;if(b<a){box.innerHTML=`<b>⚠️ Juz akhir tidak valid.</b>`;return;}const total=hitungJuzRange(a,b);box.innerHTML = a===b ? `📖 Juz ${a} (${total} halaman)` : `📖 Juz ${a}–${b} (${total} halaman)`; }
+
+function addExtraJuz() {
+  extraJuzList.push(1);
+  renderApp();
+  setTimeout(updatePreviewJuz, 50);
+}
+window.addExtraJuz = addExtraJuz;
+
+function removeExtraJuz(idx) {
+  extraJuzList.splice(idx, 1);
+  renderApp();
+  setTimeout(updatePreviewJuz, 50);
+}
+window.removeExtraJuz = removeExtraJuz;
+
+function updateExtraJuz(idx, val) {
+  extraJuzList[idx] = parseInt(val);
+  updatePreviewJuz();
+}
+window.updateExtraJuz = updateExtraJuz;
+
+function hitungTotalJuzDariForm() {
+  const a = parseInt($("juzAwal").value) || 1;
+  const b = parseInt($("juzAkhir").value) || a;
+  let total = 0;
+  let detailParts = [];
+
+  if (b < a) return { total: 0, detail: "", valid: false };
+
+  // Rentang utama
+  total += hitungJuzRange(a, b);
+  if (a === b) detailParts.push(`Juz ${a}`);
+  else detailParts.push(`Juz ${a}–${b}`);
+
+  // Extra juz
+  extraJuzList.forEach(j => {
+    total += hitungJuz(j);
+    detailParts.push(`Juz ${j}`);
+  });
+
+  return { total, detail: detailParts.join(" + "), valid: true };
+}
+
+function updatePreviewJuz() {
+  const box = $("previewJuz"); if (!box) return;
+  const res = hitungTotalJuzDariForm();
+  if (!res.valid) { box.innerHTML = `<b>⚠️ Juz akhir tidak valid.</b>`; return; }
+  box.innerHTML = `📖 ${res.detail}<br><b>Total: ${res.total} halaman</b>`;
+}
 window.updatePreviewJuz = updatePreviewJuz;
 
 async function submitJuz() {
-  const a=parseInt($("juzAwal").value);const b=parseInt($("juzAkhir").value);const tgl=$("tglJuz").value;
-  if(!tgl){toast("Pilih tanggal!");return;}
-  // 🔒 Blokir tanggal masa depan
+  const tgl = $("tglJuz").value;
+  if (!tgl) { toast("Pilih tanggal!"); return; }
   if (tgl > today()) { toast("❌ Tidak bisa mengisi tanggal yang belum terjadi!"); return; }
-  if(b<a){toast("Juz tidak valid!");return;}
-  const btn=$("btnSimpanJuz");btn.disabled=true;btn.textContent="Menyimpan...";
-  const hal=hitungJuzRange(a,b);const detail = a===b ? `Juz ${a}` : `Juz ${a}–${b}`;const idDoc=`${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
-  await setDoc(doc(db, "laporan", idDoc), { uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl, mode: "juz", detail, halaman: hal, timestamp: Date.now() });
-  toast("✅ Tersimpan!");btn.disabled=false;btn.textContent="Simpan Laporan";
+  const res = hitungTotalJuzDariForm();
+  if (!res.valid) { toast("Juz tidak valid!"); return; }
+
+  const btn = $("btnSimpanJuz"); btn.disabled = true; btn.textContent = "Menyimpan...";
+  const idDoc = `${userProfile.santri.replace(/\s/g, '')}_${tgl}`;
+  await setDoc(doc(db, "laporan", idDoc), { uid: currentUser.uid, santri: userProfile.santri, tanggal: tgl, mode: "juz", detail: res.detail, halaman: res.total, timestamp: Date.now() });
+  toast("✅ Tersimpan! (" + res.total + " hal)");
+  extraJuzList = [];
+  btn.disabled = false; btn.textContent = "Simpan Laporan";
 }
 window.submitJuz = submitJuz;
 
+/* ============ FORM SURAH ============ */
 function formSurah() {
   const opts = SURAH.map((s, i) => `<option value="${i}">${i+1}. ${s[0]} (${s[1]} ayat)</option>`).join("");
   return `<label class="label-input">Pilih Tanggal Mengisi</label><input type="date" id="tglSurah" value="${tanggalInputLocal}" max="${today()}" onchange="tanggalInputLocal=this.value"><label class="label-input">Surah Awal</label><select id="surahAwal" onchange="updatePreviewSurah()">${opts}</select><label class="label-input">Surah Akhir</label><select id="surahAkhir" onchange="updatePreviewSurah()">${opts}</select><div class="row-2"><div><label class="label-input">Ayat Awal</label><input id="ayatAwal" type="number" min="1" value="1" oninput="updatePreviewSurah()"></div><div><label class="label-input">Ayat Akhir</label><input id="ayatAkhir" type="number" min="1" placeholder="mis. 10" oninput="updatePreviewSurah()"></div></div><label class="label-input">Diulang berapa kali?</label><input id="kaliBaca" type="number" min="1" value="1" oninput="updatePreviewSurah()"><div class="preview-box" id="previewSurah"></div><button id="btnSimpanSurah" onclick="submitSurah()">Simpan Laporan</button>`;
@@ -480,7 +566,6 @@ window.updatePreviewSurah = updatePreviewSurah;
 async function submitSurah() {
   const iA=parseInt($("surahAwal").value);const iB=parseInt($("surahAkhir").value);const aA=parseInt($("ayatAwal").value)||1;const aB=parseInt($("ayatAkhir").value)||0;const kali=parseInt($("kaliBaca").value)||1;const tgl=$("tglSurah").value;
   if(!tgl){toast("Pilih tanggal!");return;}
-  // 🔒 Blokir tanggal masa depan
   if (tgl > today()) { toast("❌ Tidak bisa mengisi tanggal yang belum terjadi!"); return; }
   const sA=SURAH[iA];const sB=SURAH[iB];if(iB<iA){toast("Surah tidak valid");return;}if(aB<aA){toast("Ayat tidak valid");return;}if(aB>sB[1]){toast("Ayat melebihi total");return;}
   const hal=hitungSurahRange(iA,iB,aA,aB,kali);if(hal<=0){toast("Isi data!");return;}
